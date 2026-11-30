@@ -3,7 +3,7 @@
 A fast, map-first website for exploring **CAMELS-IND**: daily streamflow, catchment-average weather and about
 200 catchment attributes for **472 river catchments in Peninsular India, 1980–2020**.
 
-**Live site:** https://hpmadival.github.io/camels-ind-explorer/
+**Live site:** [https://hpmadival.github.io/camels-ind-explorer/](https://hpmadival.github.io/CAMELS-IND-Explorer/)
 
 ## What you can do
 
