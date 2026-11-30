@@ -7,7 +7,7 @@ let scale = null;
 const tip = () => document.getElementById("tip");
 
 const BASEMAPS = {
-  light: { tiles: ["a", "b", "c", "d"].map((s) => `https://${s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png`), attr: "© OpenStreetMap contributors © CARTO" },
+  light: { tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"], attr: "Tiles © Esri — Esri, HERE, Garmin, FAO, NOAA, USGS" },
   terrain: { tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}"], attr: "Tiles © Esri — Esri, HERE, Garmin, FAO, NOAA, USGS" },
   satellite: { tiles: ["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"], attr: "Imagery © Esri, Maxar, Earthstar Geographics" },
 };
@@ -29,7 +29,7 @@ export function initMap() {
     riversMinor: { type: "geojson", data: { type: "FeatureCollection", features: [] } } };
   const layers = [{ id: "bg", type: "background", paint: { "background-color": "#eef2f6" } }];
   for (const [k, b] of Object.entries(BASEMAPS)) {
-    sources["bm-" + k] = { type: "raster", tiles: b.tiles, tileSize: 256, attribution: b.attr, maxzoom: 18 };
+    sources["bm-" + k] = { type: "raster", tiles: b.tiles, tileSize: 256, attribution: b.attr, maxzoom: 16 };
     layers.push({ id: "bm-" + k, type: "raster", source: "bm-" + k, layout: { visibility: k === S.basemap ? "visible" : "none" }, paint: { "raster-opacity": k === "light" ? 1 : 0.9 } });
   }
   layers.push(

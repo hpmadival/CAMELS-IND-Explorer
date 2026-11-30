@@ -37,7 +37,7 @@ function about() {
     The address bar always holds your current view, so you can copy it and share it.</p>
     <h3>Please cite the data</h3><p>${esc(m.credit)}</p>
     <h3>Other map layers</h3><p>River network and state boundaries: supplied by the app author from public Indian sources, simplified for the web.
-    Base maps: CARTO / OpenStreetMap contributors and Esri. Map drawing: MapLibre GL JS. Charts: Apache ECharts.</p>
+    Base maps: Esri (Light Gray Canvas, World Topographic Map, World Imagery). Map drawing: MapLibre GL JS. Charts: Apache ECharts.</p>
     <p class="muted">Data prepared on ${esc(m.built)}. This explorer is an independent tool and is not made by the CAMELS-IND authors.</p>`;
   $("about").hidden = false;
 }
