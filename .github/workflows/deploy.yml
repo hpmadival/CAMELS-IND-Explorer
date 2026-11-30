@@ -1,0 +1,71 @@
+# Builds the CAMELS-IND Explorer and publishes it on GitHub Pages.
+# Runs on every change to the main branch, or by hand from the Actions tab ("Run workflow").
+name: Build and publish the explorer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+
+      - name: Reuse the CAMELS-IND download from an earlier run
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: camels
+          key: camels-ind-v2.2-all-catchments
+
+      - name: Download CAMELS-IND from Zenodo (first run only, about 350 MB)
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p camels
+          curl -L --fail --retry 5 --retry-delay 10 -o camels.zip \
+            "https://zenodo.org/records/14999580/files/CAMELS_IND_All_Catchments.zip?download=1"
+          unzip -q camels.zip -d camels
+          rm camels.zip
+
+      - name: Turn CAMELS-IND into small web files
+        run: python scripts/prepare_data.py --src camels --out _site/data
+
+      - name: Put the website together
+        run: |
+          cp -r web/* _site/
+          cp -r layers _site/layers
+          touch _site/.nojekyll
+          du -sh _site
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
