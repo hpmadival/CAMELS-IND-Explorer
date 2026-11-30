@@ -1,7 +1,7 @@
-streamlit>=1.40
+# Only needed to prepare the data (GitHub does this for you). The website itself needs no Python.
 pandas>=2.0
 numpy
-plotly>=5.24
-requests
-openpyxl
-pyshp
+geopandas>=0.14
+pyogrio
+shapely>=2.0
+pyproj
