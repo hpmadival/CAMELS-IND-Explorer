@@ -5,13 +5,13 @@ export const S = {
   view: "catchments",            // catchments | basins | compare | full
   colorBy: "aridity_p_pet",
   log: false,
-  display: "polygons",           // polygons | gauges | basin
+  display: "basin",              // basin | polygons | gauges  (basin colour map is the default)
   filters: [],                   // {key, lo, hi} for numbers, {key, cats:Set} for text
   basins: new Set(),             // basin codes chosen with chips (empty = all)
   sel: null,                     // selected catchment id
   basin: null,                   // selected basin code
   cmp: [],                       // catchments in Compare (max 8)
-  layers: { catchments: true, gauges: true, basins: true, rivers: true, states: false },
+  layers: { catchments: true, gauges: true, basins: true, rivers: false, states: false },
   basemap: "light",
   pass: null,                    // Uint8Array: 1 if catchment passes all filters
 };
@@ -68,8 +68,9 @@ export function saveHash() {
   if (S.sel) p.set("c", S.sel);
   if (S.basin) p.set("b", S.basin);
   if (S.colorBy !== "aridity_p_pet") p.set("color", S.colorBy);
-  if (S.display !== "polygons") p.set("show", S.display);
+  if (S.display !== "basin") p.set("show", S.display);
   if (S.cmp.length) p.set("cmp", S.cmp.join(","));
+  if (S.layers.rivers) p.set("rivers", "1");
   if (S.basins.size) p.set("basins", [...S.basins].join(","));
   const f = S.filters.filter((x) => (x.cats ? x.cats.size : !x.full)).map((x) => x.cats ? `${x.key}:${[...x.cats].join("|")}` : `${x.key}:${+x.lo.toPrecision(4)}~${+x.hi.toPrecision(4)}`);
   if (f.length) p.set("f", f.join(";"));
@@ -81,6 +82,7 @@ export function loadHash() {
   restoring = true;
   const p = new URLSearchParams(location.hash.slice(1));
   if (p.get("view")) S.view = p.get("view");
+  if (p.get("rivers") === "1") S.layers.rivers = true;
   if (p.get("c") && D.idx[p.get("c")] !== undefined) S.sel = p.get("c");
   if (p.get("b") && D.basins[p.get("b")]) S.basin = p.get("b");
   if (p.get("color") && D.cat[p.get("color")]) S.colorBy = p.get("color");

@@ -7,6 +7,7 @@ import { showCatchment, showBasin, closePanel } from "./panel.js";
 import { showFull, hideFull } from "./full.js";
 import { showCompare, hideCompare } from "./compare.js";
 import { initSearch } from "./search.js";
+import { showAnalysis, hideAnalysis } from "./analysis.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -14,10 +15,12 @@ function applyView() {
   document.querySelectorAll(".view-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === (S.view === "full" ? "catchments" : S.view)));
   if (S.view !== "full") hideFull();
   if (S.view !== "compare") hideCompare();
+  if (S.view !== "attributes") hideAnalysis();
+  if (S.view === "attributes") { showAnalysis(); return; }
   if (S.view === "full" && S.sel) { showFull(S.sel); return; }
   if (S.view === "full") S.view = "catchments";
   if (S.view === "compare") { showCompare(); return; }
-  $("map-note").textContent = S.view === "basins" ? "Click a basin to see its summary" : "Click a catchment to see its data · smaller catchments are drawn on top";
+  $("map-note").textContent = S.view === "basins" || S.display === "basin" ? "Basins coloured by the average of their catchments · click a basin for its summary, or a gauge dot for its data" : "Click a catchment to see its data · smaller catchments are drawn on top";
   setLayers(); paint(); renderLegend(); highlight();
   if (S.view === "basins") { if (S.basin) showBasin(S.basin); else closePanel(); }
   else if (S.sel) showCatchment(S.sel); else closePanel();
@@ -30,9 +33,10 @@ function about() {
     <p>A quick way to explore <b>CAMELS-IND</b>: daily streamflow, catchment-average weather and about 200 catchment attributes for
     <b>${m.n} river catchments in Peninsular India, 1980–2020</b>, including LSTM-model streamflow for every catchment.</p>
     <h3>How to use it</h3>
-    <p><b>Map:</b> colour the catchments by any attribute (left panel). Click a catchment for its summary, then <i>Open full analysis</i> for everything about it.<br>
+    <p><b>Map:</b> basins are coloured by the average of their catchments; switch to <i>Catchments</i> or <i>Gauges</i> to colour each catchment. Choose any attribute in the left panel. Click a catchment or gauge for its summary, then <i>Open full analysis</i> for everything about it.<br>
     <b>Filter:</b> drag across a histogram to keep only catchments in that range. The map and the other histograms update straight away. Click a histogram once to clear it.<br>
     <b>Basins:</b> switch to <i>Basins</i> to see each CWC basin, its main river from upstream to downstream, and how it differs from the rest.<br>
+    <b>Attributes:</b> scatter plots, distributions, a correlation matrix and a sortable table across all catchments (or only the ones left after your filters).<br>
     <b>Compare:</b> add up to 8 catchments and see them on the same charts.<br>
     The address bar always holds your current view, so you can copy it and share it.</p>
     <h3>Please cite the data</h3><p>${esc(m.credit)}</p>
@@ -50,7 +54,7 @@ async function start() {
   refreshPass();
 
   // order matters: the filter result must be ready before the panels redraw
-  on("filters", () => { refreshPass(); paint(); });
+  on("filters", () => { refreshPass(); paint(); if (S.view === "attributes") showAnalysis(); });
   on("filtersLive", () => { refreshPass(); paint(); });
 
   await initMap();
@@ -60,7 +64,7 @@ async function start() {
   setBasemap();
 
   on("color", () => { paint(); renderLegend(); });
-  on("display", () => { if (S.display === "basin" && S.view === "catchments") { /* stays on catchments view, basins coloured */ } setLayers(); paint(); renderLegend(); });
+  on("display", () => { setLayers(); paint(); renderLegend(); $("map-note").textContent = S.display === "basin" ? "Basins coloured by the average of their catchments · click a basin for its summary, or a gauge dot for its data" : "Click a catchment to see its data · smaller catchments are drawn on top"; });
   on("layers", setLayers);
   on("basemap", () => { setBasemap(); syncSeg(); });
   on("select", () => {

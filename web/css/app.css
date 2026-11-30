@@ -163,3 +163,17 @@ table.tbl{border-collapse:collapse;width:100%;font-size:13px}
 .basin-pick summary::after{content:"▾";margin-left:auto;color:var(--muted)}
 .basin-pick[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 .basin-pick .chips{padding-bottom:10px}
+
+.filter-box summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:2px 0}
+.filter-box summary::after{content:"▾";color:var(--muted);margin-left:6px}
+.filter-box[open] summary::after{content:"▴"}
+.filter-box summary .muted{font-size:12px;margin-left:auto}
+.filter-box[open]{gap:9px}
+.filter-box > *:not(summary){margin-top:8px}
+.hint{margin:0;font-size:12.5px;line-height:1.45;color:var(--ink2);background:var(--soft);border-radius:8px;padding:8px 10px}
+.an-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.an-controls .fld{display:flex;flex-direction:column;gap:4px;min-width:220px}
+.an-controls .fld span{font-size:12px;color:var(--muted)}
+.an-controls .picker-btn{min-height:36px}
+.tbl th.sortable{cursor:pointer}
+.tbl th.sortable:hover{color:var(--accent-d)}

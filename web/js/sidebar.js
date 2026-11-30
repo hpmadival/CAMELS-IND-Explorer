@@ -126,6 +126,10 @@ function brush(svg, f, el) {
 }
 
 function renderCount() {
+  const active = S.basins.size + S.filters.filter((f) => (f.cats ? f.cats.size : !f.full)).length;
+  const fs = document.getElementById("filter-state");
+  if (fs) fs.textContent = active ? `${active} on` : "off";
+  if (active && !renderCount.opened) { document.getElementById("filter-box").open = true; renderCount.opened = true; }
   const n = S.pass ? S.pass.reduce((a, b) => a + b, 0) : D.ids.length;
   const good = D.ids.filter((id, i) => (!S.pass || S.pass[i]) && (D.cols.flow_availability[i] || 0) > 30).length;
   $("count").innerHTML = `Showing <b>${n}</b> of ${D.ids.length} catchments <span class="muted">· ${good} with good observed flow</span>`;

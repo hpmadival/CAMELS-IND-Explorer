@@ -34,12 +34,12 @@ export function initMap() {
   }
   layers.push(
     { id: "basins-fill", type: "fill", source: "basins", layout: { visibility: "none" }, paint: { "fill-color": ["coalesce", ["feature-state", "c"], "#d7dce3"], "fill-opacity": 0.85 } },
-    { id: "catch-fill", type: "fill", source: "catchments", paint: { "fill-color": ["coalesce", ["feature-state", "c"], "#cfd5dd"], "fill-opacity": ["case", ["boolean", ["feature-state", "on"], true], 0.8, 0.05] } },
-    { id: "catch-line", type: "line", source: "catchments", paint: { "line-color": ["case", ["boolean", ["feature-state", "on"], true], "#ffffff", "#b8c0cc"], "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.4, 9, 1.2] } },
+    { id: "catch-fill", type: "fill", source: "catchments", paint: { "fill-color": ["coalesce", ["feature-state", "c"], "#cfd5dd"], "fill-opacity": ["case", ["boolean", ["feature-state", "on"], true], 0.78, 0.04] } },
+    { id: "catch-line", type: "line", source: "catchments", paint: { "line-color": "#ffffff", "line-opacity": ["case", ["boolean", ["feature-state", "on"], true], 0.45, 0.15], "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.2, 7, 0.5, 10, 1] } },
     { id: "states-line", type: "line", source: "states", layout: { visibility: "none" }, paint: { "line-color": "#8a6d9e", "line-width": 1, "line-dasharray": [3, 2] } },
     { id: "basins-line", type: "line", source: "basins", paint: { "line-color": "#4b5260", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 1, 9, 2.2], "line-opacity": 0.75 } },
-    { id: "rivers-minor", type: "line", source: "riversMinor", minzoom: 7, paint: { "line-color": "#4f95dd", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.5, 11, 1.4], "line-opacity": 0.8 } },
-    { id: "rivers-major", type: "line", source: "riversMajor", paint: { "line-color": "#3d86d8", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.8, 8, 1.8, 11, 3] } },
+    { id: "rivers-minor", type: "line", source: "riversMinor", minzoom: 8, paint: { "line-color": "#7fb0e4", "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.4, 11, 1], "line-opacity": 0.55 } },
+    { id: "rivers-major", type: "line", source: "riversMajor", paint: { "line-color": "#5a9be3", "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.5, 8, 1.2, 11, 2.2], "line-opacity": 0.6 } },
     { id: "catch-up", type: "line", source: "catchments", filter: ["in", ["get", "id"], ["literal", []]], paint: { "line-color": "#1f2328", "line-width": 1.4, "line-dasharray": [2, 1.5] } },
     { id: "basin-sel", type: "line", source: "basins", filter: ["==", ["get", "code"], ""], paint: { "line-color": SEL, "line-width": 3.5 } },
     { id: "catch-sel", type: "line", source: "catchments", filter: ["==", ["get", "id"], ""], paint: { "line-color": SEL, "line-width": 3.2 } },
@@ -172,7 +172,9 @@ function wire() {
 
   map.on("mousemove", (e) => {
     let html = null;
-    if (basinMode()) {
+    const gHover = basinMode() ? pickGauge(e.point) : null;
+    if (gHover) html = `<b>${esc(title(gHover))}</b>Gauge ${gHover} · ${esc(basinName(gHover.slice(0, 2)))}<br>${valueLine(val(S.colorBy, gHover))}`;
+    else if (basinMode()) {
       const code = pickBasin(e.point);
       if (code) { const b = D.basins[code]; html = `<b>${esc(b.name)} basin</b>${b.n} gauges<br>${valueLine(b._avg)} <span style="color:#6b7280">(average)</span>`; }
     } else {
@@ -190,6 +192,8 @@ function wire() {
   map.on("click", (e) => {
     t.hidden = true;
     if (basinMode()) {
+      const gid = pickGauge(e.point);
+      if (gid) { S.sel = gid; S.basin = null; if (S.view !== "catchments") { S.view = "catchments"; emit("view"); } emit("select"); return; }
       const code = pickBasin(e.point);
       if (code) { S.basin = code; S.sel = null; if (S.view !== "basins") S.view = "basins"; emit("basin"); }
       return;

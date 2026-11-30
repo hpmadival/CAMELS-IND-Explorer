@@ -21,6 +21,7 @@
     <nav class="views" aria-label="Views">
       <button data-view="catchments" class="view-btn active">Catchments</button>
       <button data-view="basins" class="view-btn">Basins</button>
+      <button data-view="attributes" class="view-btn">Attributes</button>
       <button data-view="compare" class="view-btn">Compare <span id="cmp-count" class="pill-count">0</span></button>
     </nav>
     <div class="search" id="search">
@@ -38,26 +39,28 @@
         <button class="picker-btn" id="color-btn"><span id="color-label">…</span><span class="muted" id="color-group"></span></button>
         <div id="legend" class="legend"></div>
         <div class="seg" id="display-seg" role="group" aria-label="Show values as">
-          <button data-display="polygons" class="on">Catchments</button>
+          <button data-display="basin" class="on">Basins</button>
+          <button data-display="polygons">Catchments</button>
           <button data-display="gauges">Gauges</button>
-          <button data-display="basin">Basin average</button>
         </div>
       </section>
 
-      <section class="block">
-        <div class="row-between"><span class="eyebrow">Filter — drag on a chart</span><button class="link-btn small" id="reset-filters">Reset all</button></div>
+      <details class="block filter-box" id="filter-box">
+        <summary><span class="eyebrow">Find catchments (filters)</span><span class="muted" id="filter-state">off</span></summary>
+        <p class="hint">Keep only the catchments you are interested in — for example, wet catchments with a high baseflow index. Drag across a chart to choose a range; the map greys out everything else, and every chart and table in the app uses only the catchments that are left. Click a chart once to clear it.</p>
+        <div class="row-between"><span></span><button class="link-btn small" id="reset-filters">Reset all</button></div>
         <details class="basin-pick" id="basin-pick"><summary id="basin-sum">Basins: all</summary><div id="basin-chips" class="chips"></div></details>
         <div id="filters"></div>
         <button class="add-filter" id="add-filter">+ Add a filter (any attribute)</button>
         <div class="count" id="count"></div>
-      </section>
+      </details>
 
       <section class="block">
         <div class="eyebrow">Layers</div>
         <label class="check"><input type="checkbox" data-layer="catchments" checked> Catchment boundaries</label>
         <label class="check"><input type="checkbox" data-layer="gauges" checked> Gauges</label>
         <label class="check"><input type="checkbox" data-layer="basins" checked> CWC basins</label>
-        <label class="check"><input type="checkbox" data-layer="rivers" checked> Rivers</label>
+        <label class="check"><input type="checkbox" data-layer="rivers"> Main rivers</label>
         <label class="check"><input type="checkbox" data-layer="states"> State boundaries</label>
         <div class="seg small" id="basemap-seg" role="group" aria-label="Base map">
           <button data-basemap="light" class="on">Light</button>
@@ -70,7 +73,7 @@
 
     <main class="center">
       <div id="map"></div>
-      <div class="map-note" id="map-note">Click a catchment to see its data · smaller catchments are drawn on top</div>
+      <div class="map-note" id="map-note"></div>
       <div id="loading" class="loading">Loading CAMELS-IND…</div>
     </main>
 
@@ -78,6 +81,7 @@
 
     <section class="page" id="full" hidden></section>
     <section class="page" id="compare" hidden></section>
+    <section class="page" id="attributes" hidden></section>
   </div>
 </div>
 
