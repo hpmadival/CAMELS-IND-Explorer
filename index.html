@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAMELS-IND Explorer</title>
+<meta name="description" content="Explore the CAMELS-IND dataset: 472 river catchments in Peninsular India with daily streamflow, weather and catchment attributes, 1980–2020.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z' fill='%232a78d6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<link rel="stylesheet" href="css/app.css">
+<script src="vendor/maplibre-gl.js"></script>
+<script src="vendor/echarts.min.js"></script>
+</head>
+<body>
+<div id="app">
+  <header class="topbar">
+    <a class="brand" href="#" id="brand">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2a78d6" stroke-width="2" aria-hidden="true"><path d="M12 3c3 4 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-7 6-11z"/></svg>
+      CAMELS-IND Explorer
+    </a>
+    <nav class="views" aria-label="Views">
+      <button data-view="catchments" class="view-btn active">Catchments</button>
+      <button data-view="basins" class="view-btn">Basins</button>
+      <button data-view="attributes" class="view-btn">Attributes</button>
+      <button data-view="compare" class="view-btn">Compare <span id="cmp-count" class="pill-count">0</span></button>
+    </nav>
+    <div class="search" id="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6b7280" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      <input id="search-input" type="search" autocomplete="off" placeholder="Search gauge ID, site, river or basin" aria-label="Search">
+      <div class="search-results" id="search-results" hidden></div>
+    </div>
+    <button class="link-btn" id="about-btn">About and data credit</button>
+  </header>
+
+  <div class="body">
+    <aside class="left" id="left">
+      <section class="block">
+        <div class="eyebrow">Colour the map by</div>
+        <button class="picker-btn" id="color-btn"><span id="color-label">…</span><span class="muted" id="color-group"></span></button>
+        <div id="legend" class="legend"></div>
+        <div class="seg" id="display-seg" role="group" aria-label="Show values as">
+          <button data-display="basin" class="on">Basins</button>
+          <button data-display="polygons">Catchments</button>
+          <button data-display="gauges">Gauges</button>
+        </div>
+      </section>
+
+      <details class="block filter-box" id="filter-box">
+        <summary><span class="eyebrow">Find catchments (filters)</span><span class="muted" id="filter-state">off</span></summary>
+        <p class="hint">Keep only the catchments you are interested in — for example, wet catchments with a high baseflow index. Drag across a chart to choose a range; the map greys out everything else, and every chart and table in the app uses only the catchments that are left. Click a chart once to clear it.</p>
+        <div class="row-between"><span></span><button class="link-btn small" id="reset-filters">Reset all</button></div>
+        <details class="basin-pick" id="basin-pick"><summary id="basin-sum">Basins: all</summary><div id="basin-chips" class="chips"></div></details>
+        <div id="filters"></div>
+        <button class="add-filter" id="add-filter">+ Add a filter (any attribute)</button>
+        <div class="count" id="count"></div>
+      </details>
+
+      <section class="block">
+        <div class="eyebrow">Layers</div>
+        <label class="check"><input type="checkbox" data-layer="catchments" checked> Catchment boundaries</label>
+        <label class="check"><input type="checkbox" data-layer="gauges" checked> Gauges</label>
+        <label class="check"><input type="checkbox" data-layer="basins" checked> CWC basins</label>
+        <label class="check"><input type="checkbox" data-layer="rivers"> Main rivers</label>
+        <label class="check"><input type="checkbox" data-layer="states"> State boundaries</label>
+        <div class="seg small" id="basemap-seg" role="group" aria-label="Base map">
+          <button data-basemap="light" class="on">Light</button>
+          <button data-basemap="terrain">Terrain</button>
+          <button data-basemap="satellite">Satellite</button>
+          <button data-basemap="none">None</button>
+        </div>
+      </section>
+    </aside>
+
+    <main class="center">
+      <div id="map"></div>
+      <div class="map-note" id="map-note"></div>
+      <div id="loading" class="loading">Loading CAMELS-IND…</div>
+    </main>
+
+    <aside class="right" id="right" hidden></aside>
+
+    <section class="page" id="full" hidden></section>
+    <section class="page" id="compare" hidden></section>
+    <section class="page" id="attributes" hidden></section>
+  </div>
+</div>
+
+<div class="modal" id="picker" hidden>
+  <div class="modal-card picker-card" role="dialog" aria-modal="true" aria-labelledby="picker-title">
+    <div class="row-between"><h2 id="picker-title">Choose an attribute</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
+    <input type="search" id="picker-search" placeholder="Search, e.g. rain, baseflow, forest, dams" aria-label="Search attributes">
+    <div class="picker-list" id="picker-list"></div>
+  </div>
+</div>
+
+<div class="modal" id="about" hidden>
+  <div class="modal-card about-card" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="row-between"><h2 id="about-title">About CAMELS-IND Explorer</h2><button class="icon-btn" data-close aria-label="Close">×</button></div>
+    <div id="about-body"></div>
+  </div>
+</div>
+
+<div class="tooltip" id="tip" hidden></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
