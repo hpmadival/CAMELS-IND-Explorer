@@ -67,8 +67,8 @@ export function hydrograph(el, { t, obs, lstm, rain, unitFlow, unitRain, start, 
     ? { name: "Rainfall", type: "line", xAxisIndex: 0, yAxisIndex: 0, data: pairs(t, rain), showSymbol: false, step: "middle", lineStyle: { width: 0.6, color: RAIN }, areaStyle: { color: RAIN, opacity: 0.75 }, sampling: "max" }
     : { name: "Rainfall", type: "bar", xAxisIndex: 0, yAxisIndex: 0, data: pairs(t, rain), itemStyle: { color: RAIN }, barMaxWidth: 8 });
   const fi = hasRain ? 1 : 0;
-  if (lstm && lstm.some((x) => x !== null)) series.push({ name: "LSTM model flow", type: "line", xAxisIndex: fi, yAxisIndex: fi, data: pairs(t, lstm), showSymbol: false, sampling: "lttb", lineStyle: { width: 1.2, color: MODEL }, itemStyle: { color: MODEL }, connectNulls: false });
-  if (obs && obs.some((x) => x !== null)) series.push({ name: "Observed flow", type: "line", xAxisIndex: fi, yAxisIndex: fi, data: pairs(t, obs), showSymbol: false, sampling: "lttb", lineStyle: { width: 1.7, color: OBS }, itemStyle: { color: OBS }, connectNulls: false, z: 3 });
+  if (lstm && lstm.some((x) => x !== null)) series.push({ name: "LSTM model flow", type: "line", xAxisIndex: fi, yAxisIndex: fi, data: pairs(t, lstm), showSymbol: false, sampling: lstm.some((x) => x === null) ? undefined : "lttb", lineStyle: { width: 1.2, color: MODEL }, itemStyle: { color: MODEL }, connectNulls: false });
+  if (obs && obs.some((x) => x !== null)) series.push({ name: "Observed flow", type: "line", xAxisIndex: fi, yAxisIndex: fi, data: pairs(t, obs), showSymbol: false, sampling: obs.some((x) => x === null) ? undefined : "lttb", lineStyle: { width: 1.7, color: OBS }, itemStyle: { color: OBS }, connectNulls: false, z: 3 });
   const grids = hasRain
     ? [{ left: compact ? 44 : 64, right: 16, top: compact ? 8 : 36, height: compact ? "26%" : "24%" }, { left: compact ? 44 : 64, right: 16, top: compact ? "38%" : "36%", bottom: compact ? 22 : showSlider ? 70 : 30 }]
     : [{ left: compact ? 44 : 64, right: 16, top: compact ? 10 : 36, bottom: compact ? 22 : showSlider ? 70 : 30 }];

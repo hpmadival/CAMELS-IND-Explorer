@@ -3,7 +3,7 @@ import { D, isText, tidy } from "./data.js";
 
 export const S = {
   view: "catchments",            // catchments | basins | compare | full
-  colorBy: "aridity_p_pet",
+  colorBy: "basin_name",
   log: false,
   display: "basin",              // basin | polygons | gauges  (basin colour map is the default)
   filters: [],                   // {key, lo, hi} for numbers, {key, cats:Set} for text
@@ -67,7 +67,7 @@ export function saveHash() {
   if (S.view !== "catchments") p.set("view", S.view);
   if (S.sel) p.set("c", S.sel);
   if (S.basin) p.set("b", S.basin);
-  if (S.colorBy !== "aridity_p_pet") p.set("color", S.colorBy);
+  if (S.colorBy !== "basin_name") p.set("color", S.colorBy);
   if (S.display !== "basin") p.set("show", S.display);
   if (S.cmp.length) p.set("cmp", S.cmp.join(","));
   if (S.layers.rivers) p.set("rivers", "1");

@@ -7,7 +7,7 @@ import { openPicker } from "./sidebar.js";
 import { zoomToCatchment } from "./map.js";
 
 const page = () => document.getElementById("attributes");
-const A = { tab: "Scatter", x: "aridity_p_pet", y: "runoff_ratio", c: "river_basin", logX: false, logY: false, dist: "bfi", by: "river_basin",
+const A = { tab: "Scatter", x: "aridity_p_pet", y: "runoff_ratio", c: "basin_name", logX: false, logY: false, dist: "bfi", by: "basin_name",
   corr: ["p_mean", "pet_mean", "aridity_p_pet", "high_prec_freq", "q_mean", "runoff_ratio", "bfi", "slope_fdc", "elev_mean", "slope_mean", "trees_frac", "crops_frac", "soil_depth", "reservoir_index"],
   sortKey: null, sortDir: -1 };
 const AX = { axisLine: { lineStyle: { color: "#c9ced6" } }, axisTick: { lineStyle: { color: "#c9ced6" } }, axisLabel: { color: "#4b5260", fontSize: 11 }, splitLine: { lineStyle: { color: "#eef1f5" } }, nameTextStyle: { color: "#4b5260", fontSize: 12 } };
@@ -67,7 +67,7 @@ function scatter(ids, box) {
     const groups = {};
     pts.forEach((p) => { const v = val(A.c, p[2]); const g = v ? (sc.cats.includes(tidy(v)) ? tidy(v) : "Other") : "No value"; (groups[g] = groups[g] || []).push(p); });
     const order = sc.cats.filter((c) => groups[c]).concat(["Other", "No value"].filter((c) => groups[c]));
-    series = order.map((g) => ({ name: g, type: "scatter", data: groups[g], symbolSize: 9, itemStyle: { color: g === "Other" || g === "No value" ? OTHER : PALETTE[sc.cats.indexOf(g)], borderColor: "#fff", borderWidth: 1, opacity: 0.9 } }));
+    series = order.map((g) => ({ name: g, type: "scatter", data: groups[g], symbolSize: 9, itemStyle: { color: g === "Other" || g === "No value" ? OTHER : sc.colors[sc.cats.indexOf(g)], borderColor: "#fff", borderWidth: 1, opacity: 0.9 } }));
   } else {
     series = [{ name: label(A.y), type: "scatter", symbolSize: 9, data: pts.map((p) => ({ value: p, itemStyle: { color: sc.color(val(A.c, p[2])) || "#c9ced6", borderColor: "#fff", borderWidth: 1 } })) }];
   }

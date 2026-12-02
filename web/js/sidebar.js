@@ -38,7 +38,7 @@ export function renderLegend() {
   $("color-group").textContent = D.cat[k] ? D.cat[k].group : "";
   if (!sc) return;
   if (sc.type === "cat") {
-    $("legend").innerHTML = `<div class="cats">${sc.cats.map((c, i) => `<span><i style="background:${PALETTE[i]}"></i>${esc(c)}</span>`).join("")}${sc.hasOther ? `<span><i style="background:${OTHER}"></i>Other</span>` : ""}</div>`;
+    $("legend").innerHTML = `<div class="cats">${sc.cats.map((c, i) => `<span><i style="background:${sc.colors[i]}"></i>${esc(c)}</span>`).join("")}${sc.hasOther ? `<span><i style="background:${OTHER}"></i>Other</span>` : ""}</div>`;
     return;
   }
   const stops = Array.from({ length: 9 }, (_, i) => rampColor(i / 8)).join(",");

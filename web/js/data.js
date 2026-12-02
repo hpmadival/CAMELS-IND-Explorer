@@ -2,6 +2,9 @@
 
 export const PALETTE = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300", "#6250d6", "#e34948"];
 export const OTHER = "#a3a9b3";
+// One colour per CWC basin (15), soft enough to sit under gauge dots.
+export const BASIN_COLORS = { "03": "#4e79a7", "04": "#f28e2b", "05": "#59a14f", "06": "#b07aa1", "07": "#edc948", "08": "#76b7b2",
+  "09": "#e15759", "10": "#9c755f", "11": "#ff9da7", "12": "#86bcb6", "13": "#d37295", "14": "#a0cbe8", "15": "#8cd17d", "16": "#ffbe7d", "17": "#bab0ac" };
 export const SEQ = ["#e3eefb", "#c4daf5", "#9cc2ee", "#74a8e6", "#4f8ddc", "#2f72c8", "#1f5aa8", "#154585", "#0b3d7a"];
 export const OBS = "#2a78d6", MODEL = "#eb6834", RAIN = "#8db9ea", SEL = "#eb6834";
 export const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -20,6 +23,10 @@ export async function loadCore(base = "data/") {
   ]);
   D.meta = meta; D.ids = att.ids; D.cols = att.cols; D.geo = geo; D.basinsGeo = basins; D.net = net; D.seasonal = seasonal;
   D.ids.forEach((id, i) => (D.idx[id] = i));
+  D.basins = {};
+  meta.basins.forEach((b) => (D.basins[b.code] = b));
+  D.cols.basin_name = D.ids.map((id) => (D.basins[id.slice(0, 2)] ? D.basins[id.slice(0, 2)].name : null));
+  meta.catalog.unshift({ key: "basin_name", group: "Location and names", type: "text", label: "CWC basin", unit: "", desc: "The CWC river basin the catchment belongs to (15 basins)" });
   meta.catalog.forEach((c) => (D.cat[c.key] = c));
   D.basins = {};
   meta.basins.forEach((b) => (D.basins[b.code] = b));
@@ -94,13 +101,18 @@ export function rampColor(t) {
 // Build a colour scale for an attribute: numbers get a light->dark blue ramp, text gets fixed categorical colours.
 export function makeScale(key, useLog) {
   const raw = D.cols[key] || [];
+  if (key === "basin_name") {
+    const byName = {};
+    D.meta.basins.forEach((b) => (byName[b.name] = BASIN_COLORS[b.code] || OTHER));
+    return { type: "cat", cats: D.meta.basins.map((b) => b.name), colors: D.meta.basins.map((b) => BASIN_COLORS[b.code]), hasOther: false, color: (v) => (v ? byName[v] || OTHER : null) };
+  }
   if (isText(key)) {
     const counts = {};
     raw.forEach((v) => { if (v) counts[tidy(v)] = (counts[tidy(v)] || 0) + 1; });
     const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
     const top = cats.slice(0, 7), map = {};
     top.forEach((c, i) => (map[c] = PALETTE[i]));
-    return { type: "cat", cats: top, hasOther: cats.length > 7, color: (v) => (v ? map[tidy(v)] || OTHER : null) };
+    return { type: "cat", cats: top, colors: top.map((_, i) => PALETTE[i]), hasOther: cats.length > 7, color: (v) => (v ? map[tidy(v)] || OTHER : null) };
   }
   const nums = raw.filter((v) => v !== null && isFinite(v)).sort((a, b) => a - b);
   const canLog = nums.length && nums[0] > 0;
