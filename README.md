@@ -28,7 +28,7 @@ A fast, map-first website for exploring **CAMELS-IND**: daily streamflow, catchm
 - Layers you can switch on and off: catchments, gauges, CWC basins, rivers, state boundaries;
   base map Light, Terrain, Satellite or None.
 
-## How it works (in plain words)
+## How it works
 
 The website is plain HTML and JavaScript. It runs entirely in the visitor's browser, so every click is instant and it
 never "sleeps". GitHub hosts it for free (GitHub Pages).
@@ -56,19 +56,52 @@ You can watch this under the **Actions** tab. It takes about 5 minutes.
 
 ## Run it on your own computer
 
-You need Python and the unzipped CAMELS-IND folder.
+You need **Python 3.10 or newer**. The steps below take about 5 minutes.
+
+**1. Get the code.** Click the green **Code** button on this page → **Download ZIP**, and unzip it.
+(Or, if you use Git: `git clone https://github.com/hpmadival/CAMELS-IND-Explorer.git`)
+
+**2. Get the data.** Download `CAMELS_IND_All_Catchments.zip` (about 350 MB) from
+[Zenodo](https://doi.org/10.5281/zenodo.14999580) and unzip it anywhere on your computer.
+
+**3. Open a terminal in the code folder** (the folder that has `README.md` in it).
+On Windows: open the folder in File Explorer, click the address bar, type `cmd` and press Enter.
+
+**4. Run these commands.** Change the path after `--src` to where you unzipped the data in step 2.
+
+On **Windows**:
 
 ```
 pip install -r requirements.txt
-python scripts/prepare_data.py --src "C:\Users\harsh\Downloads\CAMELS_IND_All_Catchments" --out site/data
+python scripts\prepare_data.py --src "C:\path\to\CAMELS_IND_All_Catchments" --out site\data
 xcopy web site /E /I /Y
 xcopy layers site\layers /E /I /Y
 cd site
 python -m http.server 8000
 ```
 
-Then open http://localhost:8000 in your browser. (Opening `index.html` directly will not work, because browsers
-block loading data files that way. That is why the small web server is needed.)
+On **Mac or Linux**:
+
+```
+pip install -r requirements.txt
+python3 scripts/prepare_data.py --src "/path/to/CAMELS_IND_All_Catchments" --out site/data
+cp -r web/. site/
+cp -r layers site/layers
+cd site
+python3 -m http.server 8000
+```
+
+The data step takes about a minute. It ends with a line like
+`done. 472 catchments, output 130 MB in site/data`.
+
+**5. Open http://localhost:8000 in your browser.** Keep the terminal window open while you use the app;
+press `Ctrl+C` in it to stop.
+
+Opening `index.html` directly (by double-clicking) will not work, because browsers block web pages from
+loading data files straight from your disk. The small web server in the last command is what gets around that.
+
+You only need to run the data step once. Next time, just open a terminal in the `site` folder and run
+`python -m http.server 8000` again.
 
 ## Credits
 
