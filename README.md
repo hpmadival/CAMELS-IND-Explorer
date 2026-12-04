@@ -110,6 +110,6 @@ You only need to run the data step once. Next time, just open a terminal in the 
   Peninsular India.* Earth System Science Data, 17, 461–491. https://doi.org/10.5194/essd-17-461-2025.
   Dataset: https://doi.org/10.5281/zenodo.14999580, licence CC BY 4.0. This explorer is an independent tool and is not
   made by the CAMELS-IND authors.
-- **River network and state boundaries:** supplied by the app author, simplified for the web.
+- **River network and state boundaries:** Department of Water Resources, River Development & Ganga Rejuvenation https://www.data.gov.in/resource/shapefile-rivers
 - **Base maps:** Esri Light Gray Canvas, World Topographic Map and World Imagery.
 - **Software:** MapLibre GL JS (BSD 3-Clause) and Apache ECharts (Apache 2.0), licences in `web/vendor/`.
