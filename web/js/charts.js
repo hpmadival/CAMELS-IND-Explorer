@@ -112,7 +112,7 @@ export function seasonalChart(el, { rain, obs, lstm, unitFlow, compact = false }
   return draw(el, {
     grid: grids,
     xAxis: grids.map((g, i) => ({ type: "category", gridIndex: i, data: compact ? MONTHS.map((m) => m[0]) : MONTHS, ...AX, axisLabel: { ...AX.axisLabel, show: i === grids.length - 1 } })),
-    yAxis: grids.map((g, i) => ({ type: "value", gridIndex: i, ...AX, splitNumber: 3, name: compact ? "" : (hasRain && i === 0 ? "Rain (mm/day)" : `Flow (${unitFlow})`), nameLocation: "middle", nameGap: 44 })),
+    yAxis: grids.map((g, i) => ({ type: "value", gridIndex: i, ...AX, axisLabel: { ...AX.axisLabel, formatter: short }, splitNumber: 3, name: compact ? "" : (hasRain && i === 0 ? "Rain (mm/day)" : `Flow (${unitFlow})`), nameLocation: "middle", nameGap: 44 })),
     tooltip: { trigger: "axis", valueFormatter: (v) => fmt(v) }, series: s,
     legend: compact ? undefined : { top: 0, right: 0, textStyle: { color: "#4b5260", fontSize: 12 }, data: s.map((x) => x.name) },
   });
