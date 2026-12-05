@@ -5,7 +5,7 @@ export const S = {
   view: "catchments",            // catchments | basins | compare | full
   colorBy: "basin_name",
   log: false,
-  display: "basin",              // basin | polygons | gauges  (basin colour map is the default)
+  display: "polygons",           // polygons | basin | gauges  (catchments shown by default)
   filters: [],                   // {key, lo, hi} for numbers, {key, cats:Set} for text
   basins: new Set(),             // basin codes chosen with chips (empty = all)
   sel: null,                     // selected catchment id
@@ -68,7 +68,7 @@ export function saveHash() {
   if (S.sel) p.set("c", S.sel);
   if (S.basin) p.set("b", S.basin);
   if (S.colorBy !== "basin_name") p.set("color", S.colorBy);
-  if (S.display !== "basin") p.set("show", S.display);
+  if (S.display !== "polygons") p.set("show", S.display);
   if (S.cmp.length) p.set("cmp", S.cmp.join(","));
   if (S.layers.rivers) p.set("rivers", "1");
   if (S.basins.size) p.set("basins", [...S.basins].join(","));
